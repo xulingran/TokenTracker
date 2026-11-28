@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useInsforgeAuth } from "../contexts/InsforgeAuthContext";
 import { copy } from "../lib/copy";
-import { getInsforgeRemoteUrl } from "../lib/insforge-config";
+import { getInsforgeInstanceFingerprint, getInsforgeRemoteUrl } from "../lib/insforge-config";
+import { functionUrlFor } from "../lib/function-url";
+import { CliUpgradeNotice } from "../components/CliUpgradeNotice.jsx";
 
 /**
  * /device — OAuth-style device flow approval page.
@@ -13,13 +15,6 @@ import { getInsforgeRemoteUrl } from "../lib/insforge-config";
  *
  * Deep-link: `…/device?user_code=XXXX-XXXX` pre-fills the input.
  */
-
-function buildGrantUrl() {
-  // Use the same validated instance as the SDK. In particular, do not send a
-  // private-LAN approval to the official backend when runtime config is used.
-  const baseUrl = getInsforgeRemoteUrl();
-  return `${baseUrl.replace(/\/$/, "")}/functions/tokentracker-device-flow-grant`;
-}
 
 function normalizeUserCode(s) {
   return (s || "").toUpperCase().replace(/\s+/g, "").replace(/[^A-Z0-9-]/g, "");
@@ -51,12 +46,14 @@ export default function DevicePage() {
     }
     setStatus({ kind: "working", message: copy("device.approval.action.approving") });
     try {
+      const baseUrl = getInsforgeRemoteUrl();
       const token = await auth.getAccessToken?.();
-      if (!token) {
+      if (!token || !baseUrl || getInsforgeInstanceFingerprint() !== baseUrl) {
         setStatus({ kind: "error", message: copy("device.approval.error.no_token") });
         return;
       }
-      const res = await fetch(buildGrantUrl(), {
+      const res = await fetch(functionUrlFor(baseUrl, "tokentracker-device-flow-grant"), {
+        redirect: "error",
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -155,6 +152,7 @@ export default function DevicePage() {
             <p className="text-sm text-red-700 dark:text-red-300">{status.message}</p>
           </div>
         )}
+        <CliUpgradeNotice className="mt-6 text-oai-gray-700 dark:text-oai-gray-300" />
       </div>
     </div>
   );

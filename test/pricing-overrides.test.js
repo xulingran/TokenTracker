@@ -710,11 +710,19 @@ test("user overrides beat free and unpriced guards", () => {
   pricing.resetPricingForTests();
   assert.equal(pricing.getModelPricingInfo("minimax-m2.5-free").status, "free");
   assert.equal(pricing.getModelPricingInfo("auto", { source: "acode" }).status, "unpriced");
+  const grokFree = { source: "grok", model: "grok-build-free", input_tokens: 1_000_000 };
+  assert.equal(pricing.computeRowCost(grokFree), 0);
+  assert.equal(pricing.getModelPricingInfo("grok-bot-default", { source: "cursor" }).status, "unpriced");
 
   pricing.applyUserPricingOverrides([
     { model: "minimax-m2.5-free", ...BASE_RATES },
     { model: "auto", source: "acode", ...BASE_RATES },
+    { model: grokFree.model, source: grokFree.source, ...BASE_RATES },
+    { model: "grok-bot-default", source: "cursor", ...BASE_RATES },
   ]);
+
+  assert.equal(pricing.computeRowCost(grokFree), BASE_RATES.input);
+  assert.equal(pricing.getModelPricingInfo("grok-bot-default", { source: "cursor" }).source, "user:source-exact");
 
   const freeInfo = pricing.getModelPricingInfo("minimax-m2.5-free");
   assert.equal(freeInfo.status, "priced");
@@ -790,7 +798,7 @@ test("user overrides survive a pricing data reload and its revision bump", async
 
     const state = await pricing.ensurePricingLoaded({
       cachePath: path.join(cacheDir, "pricing.json"),
-      fetchImpl: async () => ({}),
+      fetchImpl: async () => ({ "fixture-model": { input_cost_per_token: 1e-6 } }),
     });
 
     assert.equal(state.loaded, true);
