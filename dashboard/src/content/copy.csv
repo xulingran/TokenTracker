@@ -675,6 +675,8 @@ settings.menubar.appearanceHint,ui,SettingsPage,MenuBarSection,mb_appearance_hin
 settings.menubar.appearanceLink,ui,SettingsPage,MenuBarSection,mb_appearance_link,"Open",,active
 settings.menubar.launchAtLogin,ui,SettingsPage,SettingsPage,mb_login,"Launch at login",,active
 settings.menubar.launchAtLoginHint,ui,SettingsPage,SettingsPage,mb_login_hint,"Start TokenTrackerBar automatically when you sign in to macOS.",,active
+settings.menubar.silentStart,ui,SettingsPage,SettingsPage,mb_silent_start,"Silent Start",,active
+settings.menubar.silentStartHint,ui,SettingsPage,SettingsPage,mb_silent_start_hint,"Stay in the menu bar/tray on next launch — no dashboard or pet.",,active
 settings.menubar.syncNow,ui,SettingsPage,SettingsPage,mb_sync_now,"Sync now",,active
 settings.menubar.syncNowHint,ui,SettingsPage,SettingsPage,mb_sync_now_hint,"Trigger an immediate parse and upload of local AI tool logs.",,active
 settings.menubar.syncing,ui,SettingsPage,SettingsPage,mb_syncing,"Syncing…",,active
@@ -699,6 +701,10 @@ menubar.metric.codex_7d,ui,WidgetsPage,MenuBarDisplayCard,metric_codex_7d,"Codex
 menubar.metric.codex_credits,ui,WidgetsPage,MenuBarDisplayCard,metric_codex_credits,"Codex Credit Limit",,active
 menubar.metric.codex_spark_5h,ui,WidgetsPage,MenuBarDisplayCard,metric_codex_spark_5h,"Codex Spark 5h Limit",,active
 menubar.metric.codex_spark_7d,ui,WidgetsPage,MenuBarDisplayCard,metric_codex_spark_7d,"Codex Spark 7d Limit",,active
+menubar.metric.antigravity_claude_7d,ui,WidgetsPage,MenuBarDisplayCard,metric_antigravity_claude_7d,"Antigravity Claude 7d Limit",,active
+menubar.metric.antigravity_claude_5h,ui,WidgetsPage,MenuBarDisplayCard,metric_antigravity_claude_5h,"Antigravity Claude 5h Limit",,active
+menubar.metric.antigravity_gemini_7d,ui,WidgetsPage,MenuBarDisplayCard,metric_antigravity_gemini_7d,"Antigravity Gemini 7d Limit",,active
+menubar.metric.antigravity_gemini_5h,ui,WidgetsPage,MenuBarDisplayCard,metric_antigravity_gemini_5h,"Antigravity Gemini 5h Limit",,active
 share.modal.title,share,DashboardPage,ShareModal,title,"Share your stats",,active
 share.modal.subtitle,share,DashboardPage,ShareModal,subtitle,"Generate a poster-style card and share anywhere.",,active
 share.modal.close,share,DashboardPage,ShareModal,close,"Close",,active
@@ -888,10 +894,17 @@ limits.label.antigravity_gemini_5h,ui,LimitsPage,UsageLimitsPanel,antigravity_ge
 limits.label.antigravity_live,ui,LimitsPage,UsageLimitsPanel,antigravity_live,"live",,active
 limits.label.antigravity_cached,ui,LimitsPage,UsageLimitsPanel,antigravity_cached,"cached",,active
 limits.tooltip.antigravity_live,ui,LimitsPage,UsageLimitsPanel,antigravity_live_tooltip,"Real-time limits retrieved from your Antigravity Google account.",,active
-limits.tooltip.antigravity_cached,ui,LimitsPage,UsageLimitsPanel,antigravity_cached_tooltip,"Cached limits. Refreshes from your Antigravity login; the app does not need to be open.",,active
+limits.tooltip.antigravity_cached,ui,LimitsPage,UsageLimitsPanel,antigravity_cached_tooltip,"Last quota snapshot from the official Antigravity CLI.",,active
 limits.tooltip.qoder_cached,ui,LimitsPage,UsageLimitsPanel,qoder_cached_tooltip,"Cached limits. Run Qoder to refresh.",,active
 limits.bar.sub_one_percent,ui,LimitsPage,UsageLimitsPanel,bar_sub_one_percent,"<1",,active
 limits.status.not_connected,ui,LimitsPage,UsageLimitsPanel,status_not_connected,"Not connected",,active
+limits.antigravity.status.disabled,ui,LimitsPage,UsageLimitsPanel,status,Automatic quota checks are off. Use /usage in the Antigravity CLI to view your limits.,,active
+limits.antigravity.status.not_installed,ui,LimitsPage,UsageLimitsPanel,status,Antigravity CLI is not installed.,,active
+limits.antigravity.status.powershell,ui,LimitsPage,UsageLimitsPanel,status,Run in PowerShell.,,active
+limits.antigravity.status.command_unix,ui,LimitsPage,UsageLimitsPanel,command,curl -fsSL https://antigravity.google/cli/install.sh | bash,,active
+limits.antigravity.status.command_windows,ui,LimitsPage,UsageLimitsPanel,command,irm https://antigravity.google/cli/install.ps1 | iex,,active
+limits.antigravity.status.unavailable,ui,LimitsPage,UsageLimitsPanel,status,Quota unavailable. Check your sign-in or update the Antigravity CLI.,,active
+limits.antigravity.status.setup,ui,LimitsPage,UsageLimitsPanel,setup,Show quotas from the official CLI,,active
 limits.status.no_data,ui,LimitsPage,UsageLimitsPanel,status_no_data,"No live limit data returned",,active
 limits.opencodeGo.status.inactive,ui,LimitsPage,UsageLimitsPanel,opencode_go_status_inactive,"OpenCode Go subscription is inactive",,active
 limits.status.all_hidden,ui,LimitsPage,UsageLimitsPanel,status_all_hidden,"All limit providers are hidden. Open display settings to show them.",,active
@@ -2285,3 +2298,21 @@ usage.evidence.source,ui,UsageDataDetails,UsageEvidence,source,{source} — {sta
 usage.evidence.discovery,ui,UsageDataDetails,UsageEvidence,coverage,Directory discovery failures: {{failed}}. Paths and errors stay private.,Coverage and cost provenance disclosure,active
 sessions.coverage.partial,ui,SessionsPage,UsageDataDetails,summary,The session scan is incomplete,,active
 sessions.coverage.source,ui,SessionsPage,UsageDataDetails,source,{{source}} · {{failed}} scan units could not be read,,active
+limits.provider.customCredits,ui,*,CustomCredits,customCredits,Custom credit service,,active
+limits.customCredits.setup,ui,*,CustomCredits,setup,Connect a usage gateway that reports credits by model. Its API key stays on this device.,,active
+limits.customCredits.name,ui,*,CustomCredits,name,Service name (optional),,active
+limits.customCredits.gateway,ui,*,CustomCredits,gateway,Gateway URL,,active
+limits.customCredits.key,ui,*,CustomCredits,key,API key,,active
+limits.customCredits.keepKey,ui,*,CustomCredits,keepKey,Leave blank to keep the saved key,,active
+limits.customCredits.budgets,ui,*,CustomCredits,budgets,"Enter limits in credits. An empty weekly or monthly limit uses the daily budget × calendar days (UTC+8, Monday start).",,active
+limits.customCredits.budget,ui,*,CustomCredits,budget,{{period}} (budget),,active
+limits.customCredits.saved,ui,*,CustomCredits,saved,Settings saved,,active
+limits.customCredits.failed,ui,*,CustomCredits,failed,"Could not save the settings. Check the gateway URL, key and limits.",,active
+limits.customCredits.partial,ui,*,CustomCredits,partial,Some periods have no complete credit total.,,active
+limits.customCredits.history,ui,*,CustomCredits,history,Daily credit history,,active
+limits.customCredits.reported,ui,*,CustomCredits,reported,{{amount}} credits · billed by gateway,,active
+limits.customCredits.estimated,ui,*,CustomCredits,estimated,{{amount}} credits · estimated,,active
+limits.customCredits.legend,ui,*,CustomCredits,legend,Dark bars show credits billed by the gateway. Light bars allocate each model’s billed credits by daily token use. Gaps have no data.,,active
+limits.customCredits.reference,ui,*,CustomCredits,reference,Dashed line: current daily limit of {{amount}} credits.,,active
+limits.customCredits.partialDay,ui,*,CustomCredits,partialDay,{{amount}} credits · some models unpriced,,active
+limits.customCredits.positive,ui,*,CustomCredits,positive,Enter at least one credit limit. Each limit must be greater than zero.,,active
