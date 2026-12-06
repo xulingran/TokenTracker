@@ -291,6 +291,23 @@ function PiIcon({ size = 16, className = "" }) {
   );
 }
 
+// StepCode ships a five-square staircase mark inside a thin ring. The original
+// icon is white-on-black, so trace it as currentColor for both app themes.
+function StepCodeIcon({ size = 16, className = "" }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 1024 1024" fill="none" className={className}>
+      <circle cx="512" cy="512" r="411" stroke="currentColor" strokeOpacity="0.32" strokeWidth="5" />
+      <g fill="currentColor">
+        <rect x="424" y="240" width="160" height="162" rx="4" />
+        <rect x="624" y="240" width="152" height="162" rx="4" />
+        <rect x="424" y="420" width="158" height="160" rx="4" />
+        <rect x="244" y="600" width="157" height="160" rx="4" />
+        <rect x="424" y="600" width="158" height="160" rx="4" />
+      </g>
+    </svg>
+  );
+}
+
 
 // ZCode is Z.ai's coding agent — use the official Z.ai logomark (three diagonal
 // slashes forming a "Z"). Mono / currentColor, so it renders through the inline
@@ -411,6 +428,7 @@ const PROVIDER_ICON_MAP = {
   "PI-ANTHROPIC": PiIcon,
   "PI-GITHUB-COPILOT": PiIcon,
   "PI-COPILOT": PiIcon,
+  STEPCODE: StepCodeIcon,
   ROOCODE: RoocodeIcon,
   "TRAE-CN": TraeCnIcon,
   ZED: ZedIcon,

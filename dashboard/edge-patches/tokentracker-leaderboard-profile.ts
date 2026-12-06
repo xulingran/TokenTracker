@@ -775,7 +775,8 @@ function computeRowCost(row: UsageRow): number {
   const p = getRowPricing({ ...row, model: modelForPricing });
   const reasoningIncludedInOutput =
     row.source === "codex" || row.source === "acode" || row.source === "every-code" ||
-    row.source === "cline" || row.source === "omo" || row.source === "muse";
+    row.source === "cline" || row.source === "omo" || row.source === "stepcode" ||
+    row.source === "muse";
   const reasoningCost = reasoningIncludedInOutput
     ? 0
     : (row.reasoning_output_tokens || 0) * (p.output || 0);
@@ -794,6 +795,7 @@ const KNOWN_SOURCES = new Set([
   "acode", "codex", "claude", "gemini", "cursor", "opencode", "openclaw",
   "hermes", "kiro", "copilot", "pi-anthropic", "pi-github-copilot",
   "pi-copilot", "kimi", "droid", "dumate",
+  "stepcode",
 ]);
 function canonicalSource(s: string) {
   return KNOWN_SOURCES.has(s) ? s : "other";

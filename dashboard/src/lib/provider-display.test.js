@@ -91,6 +91,11 @@ describe("formatProviderDisplayName", () => {
     expect(formatProviderDisplayName("DEEPAI")).toBe("DeepAI Code");
   });
 
+  it("formats StepCode with its product casing", () => {
+    expect(formatProviderDisplayName("stepcode")).toBe("StepCode");
+    expect(formatProviderDisplayName("STEPCODE")).toBe("StepCode");
+  });
+
   it("uses the registered DeepSeek Harness product name for current and legacy sources", () => {
     expect(formatProviderDisplayName("dsh")).toBe("DeepSeek Harness");
     expect(formatProviderDisplayName("deepseek")).toBe("DeepSeek Harness");

@@ -73,6 +73,8 @@ const {
   resolvePrimeAgentDir,
   resolveDeepaiCodeSessionsDir,
   resolveDeepaiCodeSessionFiles,
+  resolveStepCodeSessionsDir,
+  resolveStepCodeSessionFiles,
   resolveCraftSessionFiles,
   resolveCraftConfigDir,
   resolveReasonixHome,
@@ -557,6 +559,11 @@ async function cmdStatus(argv = []) {
   const deepaiCodeSessionsDir = resolveDeepaiCodeSessionsDir(process.env);
   const deepaiCodeInstalled = Boolean(deepaiCodeSessionsDir) && fssync.existsSync(deepaiCodeSessionsDir);
   const deepaiCodeFiles = deepaiCodeInstalled ? resolveDeepaiCodeSessionFiles(process.env) : [];
+
+  // StepCode — passive scan of ~/.stepcode/agent/sessions.
+  const stepCodeSessionsDir = resolveStepCodeSessionsDir(process.env);
+  const stepCodeInstalled = Boolean(stepCodeSessionsDir) && fssync.existsSync(stepCodeSessionsDir);
+  const stepCodeFiles = stepCodeInstalled ? resolveStepCodeSessionFiles(process.env) : [];
 
   // Craft Agents — passive scan only (no hooks).
   const craftConfigDir = resolveCraftConfigDir(process.env);
@@ -1184,6 +1191,9 @@ async function cmdStatus(argv = []) {
         deepai: deepaiCodeInstalled
           ? { installed: true, files: deepaiCodeFiles.length }
           : { installed: false },
+        stepcode: stepCodeInstalled
+          ? { installed: true, files: stepCodeFiles.length }
+          : { installed: false },
         craft: craftInstalled
           ? { installed: true, files: craftFiles.length }
           : { installed: false },
@@ -1391,6 +1401,9 @@ async function cmdStatus(argv = []) {
         : null,
       deepaiCodeInstalled
         ? `- DeepAI Code: passive reader (${deepaiCodeFiles.length} session jsonl file${deepaiCodeFiles.length !== 1 ? "s" : ""} found)`
+        : null,
+      stepCodeInstalled
+        ? `- StepCode: passive reader (${stepCodeFiles.length} session jsonl file${stepCodeFiles.length !== 1 ? "s" : ""} found)`
         : null,
       craftInstalled
         ? `- Craft Agents: passive reader (${craftFiles.length} session jsonl file${craftFiles.length !== 1 ? "s" : ""} found)`

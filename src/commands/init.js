@@ -75,6 +75,7 @@ const {
   piAgentDirCollidesWithOmp,
   resolvePrimeAgentDir,
   resolveDeepaiCodeSessionsDir,
+  resolveStepCodeSessionsDir,
   resolveMinimaxCodeSessionsDir,
   resolveCommandCodeHome,
   resolveLmstudioLogFiles,
@@ -884,6 +885,14 @@ async function applyIntegrationSetup({
     const deepaiCodeSessionsDir = resolveDeepaiCodeSessionsDir(process.env);
     if (deepaiCodeSessionsDir && fssync.existsSync(deepaiCodeSessionsDir)) {
       summary.push({ label: "DeepAI Code", status: "detected", detail: "Passive session reader (no hook needed)" });
+    }
+  }
+
+  // StepCode (StepFun): passive reader of ~/.stepcode/agent/sessions.
+  {
+    const stepCodeSessionsDir = resolveStepCodeSessionsDir(process.env);
+    if (stepCodeSessionsDir && fssync.existsSync(stepCodeSessionsDir)) {
+      summary.push({ label: "StepCode", status: "detected", detail: "Passive session reader (no hook needed)" });
     }
   }
 

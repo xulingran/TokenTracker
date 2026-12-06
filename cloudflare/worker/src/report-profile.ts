@@ -24,6 +24,7 @@ const KNOWN_SOURCES = new Set([
   "kimi",
   "droid",
   "dumate",
+  "stepcode",
 ]);
 function canonicalSource(s: string) {
   return KNOWN_SOURCES.has(s) ? s : "other";

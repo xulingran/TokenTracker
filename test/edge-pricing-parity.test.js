@@ -538,6 +538,17 @@ test("all cloud cost paths avoid double-billing Acode reasoning tokens", () => {
   }
 });
 
+test("all cloud cost paths keep StepCode reasoning inside output", () => {
+  for (const name of [CANONICAL, ...MIRRORS]) {
+    const source = readEdge(name);
+    assert.match(
+      source,
+      /(?:row\.source|src) === "stepcode"/,
+      `${name}: StepCode reasoning tokens must already be included in output`,
+    );
+  }
+});
+
 test("all cloud cost paths keep Pi Copilot subscription rows at zero cost", () => {
   for (const name of [CANONICAL, ...MIRRORS]) {
     const source = readEdge(name);

@@ -106,6 +106,8 @@ const {
   parsePrimeAgentIncremental,
   resolveDeepaiCodeSessionFiles,
   parseDeepaiCodeIncremental,
+  resolveStepCodeSessionFiles,
+  parseStepCodeIncremental,
   resolveMinimaxCodeSessionFiles,
   parseMinimaxCodeIncremental,
   resolveCraftSessionFiles,
@@ -355,6 +357,7 @@ const AUTO_SYNC_SOURCE_ALIASES = new Map([
   ["kilo-code", "kilocode"],
   ["kimi_code", "kimi-code"],
   ["roo-code", "roocode"],
+  ["step-code", "stepcode"],
 ]);
 const AUTO_SYNC_SOURCES = new Set([
   "acode",
@@ -398,6 +401,7 @@ const AUTO_SYNC_SOURCES = new Set([
   "qoder-cn",
   "reasonix",
   "roocode",
+  "stepcode",
   "trae-cn",
   "trae",
   "unsloth",
@@ -413,6 +417,7 @@ const BACKGROUND_AUTO_SYNC_SOURCES = new Set([
   "every-code",
   "muse",
   "reasonix",
+  "stepcode",
 ]);
 
 function warnProviderParseFailure(label, err, opts) {
@@ -2943,6 +2948,36 @@ async function cmdSync(argv, context = {}) {
       }
     }
 
+    // ── StepCode (StepFun desktop agent) — passive
+    // ~/.stepcode/agent/sessions/**/*.jsonl reader ──
+    let stepCodeResult = { recordsProcessed: 0, eventsAggregated: 0, bucketsQueued: 0, projectBucketsQueued: 0 };
+    const stepCodeFiles = sourceAllowed("stepcode")
+      ? resolveStepCodeSessionFiles(process.env)
+      : [];
+    if (stepCodeFiles.length > 0) {
+      if (progress?.enabled) {
+        progress.start(`Parsing StepCode ${renderBar(0)} | buckets 0`);
+      }
+      try {
+        stepCodeResult = await parseStepCodeIncremental({
+          sessionFiles: stepCodeFiles,
+          cursors,
+          queuePath,
+          projectQueuePath,
+          env: process.env,
+          onProgress: (p) => {
+            if (!progress?.enabled) return;
+            const pct = p.total > 0 ? p.index / p.total : 1;
+            progress.update(
+              `Parsing StepCode ${renderBar(pct)} ${formatNumber(p.index)}/${formatNumber(p.total)} files | buckets ${formatNumber(p.bucketsQueued)}`,
+            );
+          },
+        });
+      } catch (err) {
+        warnProviderParseFailure("StepCode", err, opts);
+      }
+    }
+
     // ── Prime Agent — passive ~/.prime/agent/sessions/*.jsonl usage reader ──
     let primeAgentResult = { recordsProcessed: 0, eventsAggregated: 0, bucketsQueued: 0 };
     const primeAgentFiles = sourceAllowed("prime-agent")
@@ -3521,6 +3556,7 @@ async function cmdSync(argv, context = {}) {
       piResult.recordsProcessed +
       primeAgentResult.recordsProcessed +
       deepaiResult.recordsProcessed +
+      stepCodeResult.recordsProcessed +
       minimaxCodeResult.recordsProcessed +
       craftResult.recordsProcessed +
       reasonixResult.recordsProcessed +
@@ -3570,6 +3606,7 @@ async function cmdSync(argv, context = {}) {
       piResult.bucketsQueued +
       primeAgentResult.bucketsQueued +
       deepaiResult.bucketsQueued +
+      stepCodeResult.bucketsQueued +
       minimaxCodeResult.bucketsQueued +
       craftResult.bucketsQueued +
       reasonixResult.bucketsQueued +
@@ -3607,6 +3644,7 @@ async function cmdSync(argv, context = {}) {
       !(grokResult.projectBucketsQueued > 0) &&
       !(commandCodeResult.projectBucketsQueued > 0) &&
       !(deepaiResult.projectBucketsQueued > 0) &&
+      !(stepCodeResult.projectBucketsQueued > 0) &&
       !commandCodeResult.schemaMigrated &&
       !codexColdAuditDue &&
       !codexFallbackRetryRan &&

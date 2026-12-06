@@ -17196,6 +17196,7 @@ async function parseOmpLikeIncremental({
   resolveFileCwd,
   reasoningFields,
   reasoningIncludedInOutput = false,
+  shouldSkipEntry = null,
   maxRecordBytes = OMP_LIKE_MAX_RECORD_BYTES,
 } = {}) {
   await ensureDir(path.dirname(queuePath));
@@ -17275,6 +17276,7 @@ async function parseOmpLikeIncremental({
     if (stat.size <= startOffset) continue;
 
     const committedEndOffset = await scanOmpLikeTranscript(filePath, startOffset, maxRecordBytes, (entry) => {
+      if (typeof shouldSkipEntry === "function" && shouldSkipEntry(entry)) return;
       // First line of each file is type:"session" (header) — skip all
       // non-message records.
       if (!entry || entry.type !== "message") return;
@@ -17399,6 +17401,7 @@ async function parseOmpLikeIncremental({
 
       if (projectKey && projectRef) {
         committedEndOffset = await scanOmpLikeTranscript(filePath, startOffset, maxRecordBytes, (entry) => {
+          if (typeof shouldSkipEntry === "function" && shouldSkipEntry(entry)) return;
           const msg = entry?.type === "message" ? entry.message : null;
           const usage = msg?.role === "assistant" ? msg.usage : null;
           if (!usage || typeof usage !== "object") return;
@@ -17790,6 +17793,99 @@ async function parseDeepaiCodeIncremental(options = {}) {
     resolveSessionFiles: resolveDeepaiCodeSessionFiles,
     resolveDefaultModel: () => `${DEEPAI_CODE_SOURCE}-unknown`,
     sourceForProvider: () => DEEPAI_CODE_SOURCE,
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// StepCode (StepFun's Electron coding agent) — passive JSONL reader
+// (~/.stepcode/agent/sessions/**/*.jsonl)
+//
+// StepCode uses the same append-only session format as pi/OMP:
+//   <agentDir>/sessions/<cwd-slug>/<timestamp>_<sessionId>.jsonl
+// The first line is the session header (with the authoritative cwd), and
+// assistant messages carry pi-shaped usage under message.usage.
+//
+// Two StepCode-specific details matter for accounting:
+//   1. `usage.reasoning` is a SUBSET of `usage.output`; totalTokens equals
+//      input + output + cacheRead + cacheWrite and never adds reasoning again.
+//   2. Imported Claude/Codex history is copied under sessions/imported and
+//      carries `entry.imported`. Those rows are already counted by their
+//      original provider, so StepCode-native usage must skip them.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const STEPCODE_SOURCE = "stepcode";
+
+function resolveStepCodeHome(env = process.env) {
+  if (env.TOKENTRACKER_STEPCODE_HOME) {
+    return expandHomePath(env.TOKENTRACKER_STEPCODE_HOME.trim(), env);
+  }
+  const home = env.HOME || env.USERPROFILE || require("node:os").homedir();
+  const configured = (env.STEPCODE_STORAGE_ROOT_DIR || env.STEPCODE_CONFIG_DIR || "").trim();
+  if (!configured) return path.join(home, ".stepcode");
+  return path.isAbsolute(configured) ? configured : path.join(home, configured);
+}
+
+function resolveStepCodeAgentDir(env = process.env) {
+  const explicit = (env.TOKENTRACKER_STEPCODE_AGENT_DIR || env.STEP_CODING_AGENT_DIR || "").trim();
+  if (explicit) return expandHomePath(explicit, env);
+  return path.join(resolveStepCodeHome(env), "agent");
+}
+
+function resolveStepCodeSessionsDir(env = process.env) {
+  const explicit = (env.TOKENTRACKER_STEPCODE_SESSION_DIR || env.STEP_CODING_AGENT_SESSION_DIR || "").trim();
+  if (explicit) return expandHomePath(explicit, env);
+  return path.join(resolveStepCodeAgentDir(env), "sessions");
+}
+
+function resolveStepCodeSessionFiles(env = process.env) {
+  const sessionsDir = resolveStepCodeSessionsDir(env);
+  if (!sessionsDir || !fssync.existsSync(sessionsDir)) return [];
+  let cwdDirs;
+  try {
+    cwdDirs = fssync.readdirSync(sessionsDir);
+  } catch {
+    return [];
+  }
+  const files = [];
+  for (const cwdDir of cwdDirs) {
+    const cwdPath = path.join(sessionsDir, cwdDir);
+    let stat;
+    try {
+      stat = fssync.statSync(cwdPath);
+    } catch {
+      continue;
+    }
+    if (!stat.isDirectory()) continue;
+    let entries;
+    try {
+      entries = fssync.readdirSync(cwdPath);
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (entry.endsWith(".jsonl")) files.push(path.join(cwdPath, entry));
+    }
+  }
+  files.sort((a, b) => a.localeCompare(b));
+  return files;
+}
+
+function isImportedStepCodeEntry(entry) {
+  return Boolean(entry && typeof entry === "object" && entry.imported);
+}
+
+async function parseStepCodeIncremental(options = {}) {
+  return parseOmpLikeIncremental({
+    ...options,
+    stateKey: "stepCode",
+    source: STEPCODE_SOURCE,
+    resolveSessionFiles: resolveStepCodeSessionFiles,
+    resolveSubagentFiles: () => [],
+    resolveDefaultModel: () => `${STEPCODE_SOURCE}-unknown`,
+    resolveFileCwd: resolveOmpFileCwd,
+    reasoningFields: ["reasoning"],
+    reasoningIncludedInOutput: true,
+    shouldSkipEntry: isImportedStepCodeEntry,
   });
 }
 
@@ -27161,6 +27257,12 @@ module.exports = {
   resolveDeepaiCodeSessionsDir,
   resolveDeepaiCodeSessionFiles,
   parseDeepaiCodeIncremental,
+  STEPCODE_SOURCE,
+  resolveStepCodeHome,
+  resolveStepCodeAgentDir,
+  resolveStepCodeSessionsDir,
+  resolveStepCodeSessionFiles,
+  parseStepCodeIncremental,
   resolveMinimaxCodeHome,
   resolveMinimaxCodeSessionsDir,
   resolveMinimaxCodeSessionFiles,
